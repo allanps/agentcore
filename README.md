@@ -39,6 +39,30 @@ agentcore keeps the model on the outside. It is asked three narrow questions (wh
 | Reply length | "Keep it short" | Hard character cap |
 | Testable offline | No (needs the model) | Yes (model faked) |
 
+## Architecture
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> NEW
+
+    NEW --> CATEGORIZED: classify_intent (LLM)<br/>core.apply_categorization<br/>coerce_category -> OTHER
+    CATEGORIZED --> ROUTED: assess_priority (LLM)<br/>core.route<br/>coerce_priority, queue, SLA, human-flag
+    ROUTED --> DRAFTED: draft_reply (LLM)<br/>core.attach_reply<br/>redact PII, cap 1200 chars
+    DRAFTED --> CLOSED: core.close (rules only)
+    CLOSED --> [*]
+
+    note right of NEW
+        LLM is called only at the three labeled edges.
+        Each returns a raw, untrusted value.
+        core.py coerces it to a valid enum and applies
+        routing / SLA / guardrail rules before the state
+        advances via transition().
+    end note
+```
+
+A ticket moves through a linear state machine whose transitions are enforced in `core.py`. The LLM is consulted only at the three labeled edges in `edges.py`; each edge returns an untrusted raw value that the core coerces to a valid enum and validates before the state advances.
+
 ## How it works
 
 ```
