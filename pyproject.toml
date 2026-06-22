@@ -31,8 +31,8 @@ dev = ["pytest>=8.0", "ruff>=0.6"]
 agentcore-demo = "agentcore.demo:main"
 
 [project.urls]
-Homepage = "https://github.com/allanpaulo/agentcore"
-Repository = "https://github.com/allanpaulo/agentcore"
+Homepage = "https://github.com/allanps/agentcore"
+Repository = "https://github.com/allanps/agentcore"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentcore"]
